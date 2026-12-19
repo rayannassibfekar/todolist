@@ -2,7 +2,6 @@ package com.example.todolist.ui.screens
 
 import android.content.Context
 import android.content.Intent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,12 +24,14 @@ import com.example.todolist.ui.theme.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    username: String,
     tasks: List<Task>,
     onToggleComplete: (Int, Boolean) -> Unit,
     onDeleteTask: (Int) -> Unit,
     onNavigateToDetail: (Int) -> Unit,
     onNavigateToAddEdit: (Int?) -> Unit,
     onNavigateToStats: () -> Unit,
+    onNavigateToProfile: () -> Unit,
     onNavigateToAbout: () -> Unit
 ) {
     val context = LocalContext.current
@@ -62,11 +63,15 @@ fun HomeScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
+                    Column(
+                        modifier = Modifier.clickable { onNavigateToProfile() }
+                    ) {
                         Text(
-                            text = "Hello there 👋",
+                            text = "Hello, $username 👋",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "My Tasks",
@@ -77,15 +82,27 @@ fun HomeScreen(
                     }
                 },
                 actions = {
-                    TextButton(onClick = onNavigateToStats) {
+                    TextButton(
+                        onClick = onNavigateToStats,
+                        contentPadding = PaddingValues(horizontal = 8.dp)
+                    ) {
                         Text("Stats", fontWeight = FontWeight.SemiBold)
                     }
-                    TextButton(onClick = onNavigateToAbout) {
+                    TextButton(
+                        onClick = onNavigateToProfile,
+                        contentPadding = PaddingValues(horizontal = 8.dp)
+                    ) {
+                        Text("Profile", fontWeight = FontWeight.SemiBold)
+                    }
+                    TextButton(
+                        onClick = onNavigateToAbout,
+                        contentPadding = PaddingValues(horizontal = 8.dp)
+                    ) {
                         Text("About", fontWeight = FontWeight.SemiBold)
                     }
                     IconButton(
                         onClick = {
-                            shareAllTasks(context, tasks)
+                            shareAllTasks(context, username, tasks)
                         }
                     ) {
                         Text("📤", fontSize = 18.sp)
@@ -428,10 +445,10 @@ fun TaskCardItem(
     }
 }
 
-private fun shareAllTasks(context: Context, tasks: List<Task>) {
+private fun shareAllTasks(context: Context, username: String, tasks: List<Task>) {
     val completedCount = tasks.count { it.completed }
     val sb = StringBuilder()
-    sb.appendLine("📝 My Todo List Summary (${completedCount}/${tasks.size} done)")
+    sb.appendLine("📝 $username's Todo List Summary ($completedCount/${tasks.size} done)")
     sb.appendLine("----------------------------------------")
     tasks.forEachIndexed { i, t ->
         val status = if (t.completed) "✅" else "⏳"
@@ -443,7 +460,7 @@ private fun shareAllTasks(context: Context, tasks: List<Task>) {
 
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, "My To-Do List Tasks")
+        putExtra(Intent.EXTRA_SUBJECT, "$username's To-Do List Tasks")
         putExtra(Intent.EXTRA_TEXT, sb.toString())
     }
     context.startActivity(Intent.createChooser(intent, "Share Todo List via"))
