@@ -76,7 +76,7 @@ fun AboutScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "Master 2 RSE / ISII • Université d'Alger 1\nSupervised by Dr. Aggoune Soumia",
+                        text = "Master 2 RSE • Université d'Alger 1\nSupervised by Dr. Aggoune Soumia",
                         color = Color.White.copy(alpha = 0.75f),
                         fontSize = 12.sp,
                         lineHeight = 16.sp
